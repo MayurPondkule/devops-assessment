@@ -1,3 +1,4 @@
+# Local environment files contain secrets; only commit the example template.
 .env
 .env.*
 !.env.example

@@ -1,60 +1,40 @@
 services:
-
   app:
     build:
       context: .
-
     ports:
-      - "3000:3000"
-
+      - "${PORT:-3000}:3000"
     environment:
-      NODE_ENV: development
+      NODE_ENV: ${NODE_ENV:-development}
       PORT: 3000
-
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USER: vexarapp
-      DB_PASSWORD: local-dev-password
-      DB_NAME: vexar_fleet
-
-      DB_SSL: "false"
-
-      DB_POOL_MAX: 10
-
-      JWT_SECRET: local-development-secret-change-me
-      JWT_EXPIRES_IN: 1h
-
-      DEMO_OTP: "123456"
-
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER:-vexarapp}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your ignored .env file}
+      DB_NAME: ${DB_NAME:-vexar_fleet}
+      DB_SSL: "${DB_SSL:-false}"
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your ignored .env file}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      DEMO_OTP: ${DEMO_OTP:?Set DEMO_OTP in your ignored .env file}
     depends_on:
       db:
         condition: service_healthy
 
-
   db:
     image: postgres:17-alpine
-
     environment:
-      POSTGRES_USER: vexarapp
-      POSTGRES_PASSWORD: local-dev-password
-      POSTGRES_DB: vexar_fleet
-
+      POSTGRES_USER: ${DB_USER:-vexarapp}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your ignored .env file}
+      POSTGRES_DB: ${DB_NAME:-vexar_fleet}
     volumes:
       - pgdata:/var/lib/postgresql/data
-
       - ./schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
-
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U vexarapp -d vexar_fleet"
-        ]
-
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-vexarapp} -d ${DB_NAME:-vexar_fleet}"]
       interval: 10s
       timeout: 5s
       retries: 5
-
 
 volumes:
   pgdata:
